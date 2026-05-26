@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typo Speed Tester</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    height: 100vh;
+    background-image: url("background_image.jpeg");
+    background-size: cover;
+    background-position: center;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Main Container */
+.container {
+    width: 80%;
+    max-width: 900px;
+
+    backdrop-filter: blur(12px);
+    background: rgba(0, 0, 0, 0.5);
+
+    border-radius: 16px;
+    padding: 30px;
+
+    color: white;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.title {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* Timer */
+.timer {
+    font-size: 20px;
+    font-weight: bold;
+
+    background: rgba(255,255,255,0.2);
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+
+/* Paragraph Box */
+.paragraph-box {
+    margin-top: 20px;
+
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 12px;
+
+    line-height: 1.8;
+    font-size: 18px;
+}
+
+/* Typing Area */
+textarea {
+    margin-top: 20px;
+    width: 100%;
+    height: 170px;
+
+    border: none;
+    outline: none;
+
+    border-radius: 12px;
+    padding: 15px;
+
+    resize: none;
+    font-size: 16px;
+}
+
+/* Popup */
+#resultBox {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0,0,0,0.7);
+
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.popup {
+    background: white;
+    color: black;
+
+    padding: 30px;
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+/* Button */
+button {
+    margin-top: 15px;
+
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: linear-gradient(135deg, #00c9ff, #92fe9d);
+    color: black;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #92fe9d, #00c9ff);
+}
+
+/* Highlighting */
+.correct {
+    color: lightgreen;
+}
+
+.wrong {
+    color: red;
+}
+
+.current {
+    text-decoration: underline;
+}
+
+span {
+    transition: 0.1s;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="title">Typo Speed Tester</div>
+        <div class="timer" id="timer">--</div>
+    </div>
+
+    <div class="paragraph-box">
+        <p id="paragraph"></p>
+    </div>
+
+    <textarea id="input" placeholder="Start typing here..."></textarea>
+
+</div>
+
+<!-- RESULT POPUP -->
+<div id="resultBox">
+    <div class="popup">
+
+        <h2>Results</h2>
+        <p id="total"></p>
+        <p id="typed"></p>
+        <p id="correct"></p>
+        <p id="wrong"></p>
+        <p id="wpm"></p>
+        <p id="accuracy"></p>
+        <button onclick="restart()">Try Again</button>
+
+    </div>
+</div>
+
+<script>
+
+// ---------------- PARAGRAPHS ----------------
+
+let easyTexts = [
+"Success is not something that happens overnight; it is built through consistent effort and determination. Every small step you take adds to your progress, even if the results are not immediately visible. Staying patient during tough times and learning from mistakes helps you grow stronger and wiser, guiding you steadily toward your goals.",
+"Growth begins when you move beyond your comfort zone and face challenges with courage. Each experience, whether positive or negative, teaches you valuable lessons that shape your mindset. By staying focused and committed, you build confidence and resilience, allowing you to overcome obstacles and move forward with greater clarity.",
+"Achieving goals requires discipline, consistency, and a positive attitude. Small, repeated efforts can create meaningful change over time. Believing in yourself and trusting the process makes a big difference, especially when progress feels slow. With patience and determination, even the most difficult paths can lead to success."
+];
+
+
+let mediumTexts = [
+"Achieving sustained success demands a balance between ambition and patience. While aspirations provide direction, it is consistent effort that transforms intention into reality. Individuals who remain committed despite slow progress often develop a deeper understanding of their goals. Furthermore, a positive yet realistic mindset allows them to stay motivated, ultimately leading to outcomes that reflect both dedication and perseverance.",
+"Personal development requires a conscious effort to step beyond familiar boundaries and engage with uncertainty. While initial attempts may lead to setbacks, these experiences provide essential insights that refine judgment and decision-making skills. Maintaining focus amid distractions is equally important, as it ensures steady progress. Over time, such persistence cultivates resilience, enabling individuals to navigate complexities with confidence.",
+"Success is rarely the result of a single defining moment; instead, it emerges from a series of disciplined actions performed consistently over time. Individuals who achieve meaningful goals tend to embrace challenges rather than avoid them, recognizing that discomfort often signals growth. Moreover, the ability to reflect on failures and adapt accordingly plays a crucial role in long-term progress, shaping both competence and character."
+];
+
+let hardTexts = [
+"The pursuit of long-term achievement requires a nuanced balance between ambition and restraint, where vision is complemented by disciplined execution. Rather than seeking immediate validation, individuals must invest in processes that yield gradual yet sustainable progress. This approach demands patience, self-regulation, and an unwavering commitment to improvement. Ultimately, it is this synthesis of perseverance, adaptability, and thoughtful decision-making that transforms potential into tangible and lasting success.",
+"Personal growth necessitates a deliberate confrontation with uncertainty and complexity, where comfort is willingly exchanged for development. Engaging with unfamiliar challenges cultivates cognitive flexibility and enhances problem-solving capabilities. While initial failures may appear discouraging, they serve as essential mechanisms for recalibration. Over time, consistent effort combined with reflective learning fosters a robust mindset, enabling individuals to navigate intricate situations with confidence, clarity, and strategic precision.",
+"Success is seldom an outcome of isolated brilliance; rather, it is the cumulative effect of sustained discipline, critical reflection, and adaptive thinking. Individuals who excel tend to reinterpret failures not as setbacks but as analytical data points that refine future strategies. This iterative process demands intellectual humility and resilience, as progress is often nonlinear. Furthermore, the ability to maintain focus amid uncertainty distinguishes those who merely aspire from those who ultimately achieve enduring and meaningful accomplishments."
+];
+
+// ---------------- LOCAL STORAGE ----------------
+
+let level = localStorage.getItem("level");
+let time = Number(localStorage.getItem("time"));
+
+// ---------------- RANDOM TEXT ----------------
+
+let text = "";
+
+if(level === "easy"){
+    text = easyTexts[Math.floor(Math.random() * easyTexts.length)];
+}
+else if(level === "medium"){
+    text = mediumTexts[Math.floor(Math.random() * mediumTexts.length)];
+}
+else{
+    text = hardTexts[Math.floor(Math.random() * hardTexts.length)];
+}
+
+// ---------------- DISPLAY PARAGRAPH ----------------
+
+let paragraphEl = document.getElementById("paragraph");
+
+paragraphEl.innerHTML = text
+.split("")
+.map(char => `<span>${char}</span>`)
+.join("");
+
+// ---------------- TIMER ----------------
+
+let input = document.getElementById("input");
+let timerDisplay = document.getElementById("timer");
+
+timerDisplay.innerText = time + "s";
+
+let timeLeft = time;
+let timerStarted = false;
+let timer;
+let finished = false;
+
+// ---------------- INPUT EVENT ----------------
+
+input.addEventListener("paste", (e) => {
+    e.preventDefault();
+});
+
+input.addEventListener("input", () => {
+
+    // START TIMER
+    if(!timerStarted){
+
+        timerStarted = true;
+
+        timer = setInterval(() => {
+
+            timeLeft--;
+
+            timerDisplay.innerText = timeLeft + "s";
+
+            // CASE 1: TIME UP
+            if(timeLeft <= 0 && !finished){
+
+                finished = true;
+
+                clearInterval(timer);
+
+                showResults();
+            }
+
+        }, 1000);
+    }
+
+    // ---------------- LIVE HIGHLIGHT ----------------
+
+    let characters = paragraphEl.querySelectorAll("span");
+
+    let inputText = input.value.split("");
+
+    // REMOVE OLD CURRENT
+    characters.forEach(span => {
+        span.classList.remove("current");
+    });
+
+    characters.forEach((charSpan, index) => {
+
+        let typedChar = inputText[index];
+
+        // NOT YET TYPED
+        if(typedChar == null){
+
+            charSpan.classList.remove("correct");
+            charSpan.classList.remove("wrong");
+        }
+
+        // CORRECT
+        else if(typedChar === charSpan.innerText){
+
+            charSpan.classList.add("correct");
+            charSpan.classList.remove("wrong");
+        }
+
+        // WRONG
+        else{
+
+            charSpan.classList.add("wrong");
+            charSpan.classList.remove("correct");
+        }
+
+    });
+
+    // CURRENT LETTER
+    if(characters[inputText.length]){
+        characters[inputText.length].classList.add("current");
+    }
+
+    // CASE 2: USER FINISHED
+    if(input.value.length >= text.length && !finished){
+
+        finished = true;
+
+        clearInterval(timer);
+
+        showResults();
+    }
+
+});
+
+// ---------------- CALCULATE RESULTS ----------------
+
+function calculateResults(){
+
+    let inputText = input.value;
+
+    let correct = 0;
+    let wrong = 0;
+
+    for(let i = 0; i < inputText.length; i++){
+
+        if(inputText[i] === text[i]){
+            correct++;
+        }
+        else{
+            wrong++;
+        }
+
+    }
+
+    let totalTyped = inputText.length;
+
+    let timeUsed = (time - timeLeft) / 60;
+
+    let wpm = Math.round((correct / 5) / timeUsed);
+
+    let accuracy;
+
+    if(totalTyped === 0){
+        accuracy = 0;
+    }
+    else{
+        accuracy = Math.round((correct / totalTyped) * 100);
+    }
+
+    return {
+        totalTyped,
+        correct,
+        wrong,
+        wpm,
+        accuracy
+    };
+}
+
+// ---------------- SHOW RESULTS ----------------
+
+function showResults(){
+
+    let result = calculateResults();
+document.getElementById("total").innerText = "Total no.of Characters in given text: " + text.length;
+
+document.getElementById("typed").innerText = "Characters Typed: " + result.totalTyped;
+
+document.getElementById("wpm").innerText = "WPM: " + result.wpm;
+
+document.getElementById("accuracy").innerText = "Accuracy: " + result.accuracy + "%";
+
+document.getElementById("correct").innerText = "Correctly Typed: " + result.correct;
+
+document.getElementById("wrong").innerText = "Wrongly Typed: " + result.wrong;
+
+document.getElementById("resultBox").style.display = "flex";
+}
+
+// ---------------- RESTART ----------------
+
+function restart(){
+    window.location.href = "filterpage.html";
+}
+
+</script>
+
+</body>
+</html>

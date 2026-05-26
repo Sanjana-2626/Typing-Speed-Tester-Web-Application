@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typo Speed Tester</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    height: 100vh;
+    background-image: url("background_image.jpeg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Top bar */
+
+
+/* Main container */
+.main {
+    height: 80vh;
+    margin: 0 80px;
+    margin-top:80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(14px);
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 16px;
+    color: white;
+}
+
+/* Heading */
+h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+/* Filters layout */
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap:30px;
+    margin: 40px 0;
+    align-items: center;
+}
+
+/* Each filter */
+.filter-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Labels */
+label {
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: #ddd;
+}
+
+/* Dropdown */
+select {
+    width: 220px;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    background: rgba(255,255,255,0.9);
+}
+
+/* Button */
+button {
+    margin-top: 20px;
+    padding: 14px 40px;
+    border-radius: 30px;
+    border: none;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    background: linear-gradient(135deg, #00c9ff, #92fe9d);
+    color: black;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+/* Responsive */
+@media(max-width: 600px) {
+    .main {
+        margin: 0 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="topbar"
+    </div>
+<div class="main">
+    <h1>Customize Your Typing Test</h1>
+
+    <div class="filters">
+        <div class="filter-box">
+            <label>Time</label>
+            <select id="time">
+                <option value="30">30 sec</option>
+                <option value="60">60 sec</option>
+                <option value="90">90 sec</option>
+            </select>
+        </div>
+
+        <div class="filter-box">
+            <label>Difficulty</label>
+            <select id="level">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="startTest()">Ready to Type 🚀</button>
+</div>
+
+<script>
+function startTest() {
+    let time = document.getElementById("time").value;
+    let level = document.getElementById("level").value;
+
+    localStorage.setItem("time", time);
+    localStorage.setItem("level", level);
+
+    window.location.href = "mainpage.html";
+}
+</script>
+
+</body>
+</html>

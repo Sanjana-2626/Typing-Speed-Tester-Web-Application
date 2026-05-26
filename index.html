@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typo Speed Tester</title>
+    <style>
+    body{
+        height:100vh;
+        background-image:url("background_image.jpeg");
+        background-size:cover;
+        background-position:center;
+        background-repeat:no-repeat;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+    }
+    button{
+        background-color:rgb(23,38,134);
+        color:white;
+        border-radius:6px;
+        padding:10px;
+    }
+    button:hover{
+        background-color:#2794a8;
+        cursor:pointer;
+    }
+    .container{
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        background-color:rgb(143, 199, 214);
+        padding:20px;
+        border-radius:10px;
+     }
+     #username,#password,#confirm{
+        padding:10px;
+        border-radius:10px;
+        border-color:burlywood;
+     }
+     #username{
+        margin-top:10px;
+     }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Create your Typo Speed Tester Account</h1>
+        <input type="text" id="username" placeholder="Enter the username">
+        <br>
+        <input type="password" id="password" placeholder="Enter the password">
+        <br>
+        <input type="password" id="confirm" placeholder="Re-enter the password">
+        <br>
+        <button onclick="signup()">Sign Up</button>
+        <br>
+        <p>
+            Already Have an account?
+            <a href="login.html">Login</a>
+        </p>
+    </div>
+  <script>
+    function signup() {
+    let user=document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+    let reenter = document.getElementById("confirm").value;
+    
+    if(!user || !password || !reenter)
+    {
+        alert("Please fill all the fields");
+        return;
+    }
+    if (pass !== reenter) {
+        alert("Password does not match");
+        return;
+    } 
+    else {
+        localStorage.setItem(user,pass);
+        alert("Signup Successful!Redirecting to Login page..!!");
+        window.location.href = "login.html";
+    }
+}
+</script>
+</body>
+</html>
